@@ -388,6 +388,11 @@ else
     [granules_labeled, opt] = initialSegmentation(reshaped_stack, projection, opt);
 end
 
+% Normalize connectivity: guarantee every output granule is a single
+% 4-connected component regardless of which path produced it (e.g. watershed
+% splitting or a resumed map). No-op when the invariant already holds.
+granules_labeled = checkSplits(granules_labeled, opt.use_parallel);
+
 % Automatically estimate min/max granule size from the initial segmentation
 if (isstring(opt.limitPixCount) || ischar(opt.limitPixCount)) && strcmp(opt.limitPixCount, 'auto')
     % Get pixel count for each region (exclude background ID 0)
